@@ -306,6 +306,7 @@ export class NoteEntityService implements OnModuleInit {
 
 	@bindThis
 	public async isVisibleForMe(note: MiNote, meId: MiUser['id'] | null): Promise<boolean> {
+		if (note.user?.isDeleted || (note.user == null && await this.usersRepository.existsBy({ id: note.userId, isDeleted: true }))) return false;
 		// This code must always be synchronized with the checks in QueryService.generateVisibilityQuery.
 		// visibility が specified かつ自分が指定されていなかったら非表示
 		if (note.visibility === 'specified') {
@@ -496,7 +497,8 @@ export class NoteEntityService implements OnModuleInit {
 
 		this.treatVisibility(packed);
 
-		if (!opts.skipHide && (await this.shouldHideNote(packed, meId))) {
+		const authorDeleted = note.user?.isDeleted ?? await this.usersRepository.existsBy({ id: note.userId, isDeleted: true });
+		if (authorDeleted || (!opts.skipHide && await this.shouldHideNote(packed, meId))) {
 			this.hideNote(packed);
 		}
 

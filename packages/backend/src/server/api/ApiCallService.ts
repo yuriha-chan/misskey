@@ -161,7 +161,9 @@ export class ApiCallService implements OnApplicationShutdown {
 				attributes: {
 					'api.endpoint': ep.name,
 					'error.id': errId,
-					'api.params': data,
+					'api.params': ep.meta.sensitiveParams == null ? data : Object.fromEntries(
+						Object.entries(data).filter(([key]) => key !== 'i' && !ep.meta.sensitiveParams!.includes(key)),
+					),
 				},
 				error: err,
 			});
@@ -326,7 +328,7 @@ export class ApiCallService implements OnApplicationShutdown {
 
 	@bindThis
 	private logIp(request: FastifyRequest, user: MiLocalUser) {
-		if (!this.meta.enableIpLogging) return;
+		if (!this.meta.enableIpLogging || user.isDeleted) return;
 		const ip = request.ip;
 		const ips = this.userIpHistories.get(user.id);
 		if (ips == null || !ips.has(ip)) {
@@ -400,6 +402,15 @@ export class ApiCallService implements OnApplicationShutdown {
 			}
 		}
 
+		if (user?.isDeleted && !ep.meta.allowSuspended) {
+			throw new ApiError({
+				message: 'This account is being deleted.',
+				code: 'USER_IS_DELETED',
+				id: 'e5b3b9f0-2b8f-4b9f-9c1f-8c5c1b2e1b1a',
+				kind: 'permission',
+			});
+		}
+
 		if (ep.meta.requireCredential || ep.meta.requireModerator || ep.meta.requireAdmin) {
 			if (user == null) {
 				throw new ApiError({
@@ -408,7 +419,7 @@ export class ApiCallService implements OnApplicationShutdown {
 					id: '1384574d-a912-4b81-8601-c7b1c4085df1',
 					httpStatusCode: 401,
 				});
-			} else if (user!.isSuspended) {
+			} else if (user.isSuspended && !ep.meta.allowSuspended) {
 				throw new ApiError({
 					message: 'Your account has been suspended.',
 					code: 'YOUR_ACCOUNT_SUSPENDED',

@@ -12,6 +12,7 @@ import { Brackets, In, IsNull, LessThan, Not } from 'typeorm';
 import accepts from 'accepts';
 import vary from 'vary';
 import secureJson from 'secure-json-parse';
+import { DeleteAccountService } from '@/core/DeleteAccountService.js';
 import { DI } from '@/di-symbols.js';
 import type { FollowingsRepository, NotesRepository, EmojisRepository, NoteReactionsRepository, UserProfilesRepository, UserNotePiningsRepository, UsersRepository, FollowRequestsRepository, MiMeta } from '@/models/_.js';
 import * as url from '@/misc/prelude/url.js';
@@ -71,6 +72,7 @@ export class ActivityPubServerService {
 		private followRequestsRepository: FollowRequestsRepository,
 
 		private utilityService: UtilityService,
+		private deletionService: DeleteAccountService,
 		private userEntityService: UserEntityService,
 		private apRendererService: ApRendererService,
 		private queueService: QueueService,
@@ -214,7 +216,7 @@ export class ActivityPubServerService {
 			host: IsNull(),
 		});
 
-		if (user == null) {
+		if (user == null || user.isDeleted) {
 			reply.code(404);
 			return;
 		}
@@ -311,7 +313,7 @@ export class ActivityPubServerService {
 			host: IsNull(),
 		});
 
-		if (user == null) {
+		if (user == null || user.isDeleted) {
 			reply.code(404);
 			return;
 		}
@@ -397,7 +399,7 @@ export class ActivityPubServerService {
 			host: IsNull(),
 		});
 
-		if (user == null) {
+		if (user == null || user.isDeleted) {
 			reply.code(404);
 			return;
 		}
@@ -465,7 +467,7 @@ export class ActivityPubServerService {
 			host: IsNull(),
 		});
 
-		if (user == null) {
+		if (user == null || user.isDeleted) {
 			reply.code(404);
 			return;
 		}
@@ -569,7 +571,7 @@ export class ActivityPubServerService {
 			return;
 		}
 
-		if (user == null) {
+		if (user == null || user.isDeleted) {
 			reply.code(404);
 			return;
 		}
@@ -666,7 +668,7 @@ export class ActivityPubServerService {
 				localOnly: false,
 			});
 
-			if (note == null) {
+			if (note == null || await this.usersRepository.existsBy({ id: note.userId, isDeleted: true })) {
 				reply.code(404);
 				return;
 			}
@@ -702,7 +704,7 @@ export class ActivityPubServerService {
 				localOnly: false,
 			});
 
-			if (note == null) {
+			if (note == null || await this.usersRepository.existsBy({ id: note.userId, isDeleted: true })) {
 				reply.code(404);
 				return;
 			}
@@ -741,13 +743,23 @@ export class ActivityPubServerService {
 			}
 
 			const userId = request.params.user;
+			const tombstone = await this.deletionService.getTombstone(userId);
+			if (tombstone != null) {
+				reply.header('Cache-Control', 'no-store');
+				this.setResponseType(request, reply);
+				if (tombstone.publicKey == null) {
+					reply.code(410);
+					return this.apRendererService.addContext(tombstone);
+				}
+				return this.apRendererService.addContext({ ...tombstone.publicKey, type: 'Key' });
+			}
 
 			const user = await this.usersRepository.findOneBy({
 				id: userId,
 				host: IsNull(),
 			});
 
-			if (user == null) {
+			if (user == null || user.isDeleted) {
 				reply.code(404);
 				return;
 			}
@@ -773,6 +785,13 @@ export class ActivityPubServerService {
 			}
 
 			const userId = request.params.user;
+			const tombstone = await this.deletionService.getTombstone(userId);
+			if (tombstone != null) {
+				reply.header('Cache-Control', 'no-store');
+				this.setResponseType(request, reply);
+				if (tombstone.publicKey == null) reply.code(410);
+				return this.apRendererService.addContext(tombstone);
+			}
 
 			const user = await this.usersRepository.findOneBy({
 				id: userId,
@@ -842,7 +861,7 @@ export class ActivityPubServerService {
 
 			const note = await this.notesRepository.findOneBy({ id: reaction.noteId });
 
-			if (note == null) {
+			if (note == null || await this.usersRepository.existsBy({ id: note.userId, isDeleted: true })) {
 				reply.code(404);
 				return;
 			}

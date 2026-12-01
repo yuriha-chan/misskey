@@ -314,6 +314,8 @@ export class HttpRequestService {
 		url: string,
 		args: {
 			method?: string,
+			redirect?: RequestInit['redirect'],
+			bypassProxy?: boolean,
 			body?: BodyInit,
 			headers?: Record<string, string>,
 			timeout?: number,
@@ -336,13 +338,14 @@ export class HttpRequestService {
 
 		const res = await fetch(url, {
 			method: args.method ?? 'GET',
+			redirect: args.redirect,
 			headers: {
 				'User-Agent': this.config.userAgent,
 				...(args.headers ?? {}),
 			},
 			body: args.body,
 			size: args.size ?? 10 * 1024 * 1024,
-			agent: (url) => this.getAgentByUrl(url, false, isLocalAddressAllowed),
+			agent: (url) => this.getAgentByUrl(url, args.bypassProxy, isLocalAddressAllowed),
 			signal: controller.signal,
 		});
 

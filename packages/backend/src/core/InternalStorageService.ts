@@ -46,6 +46,11 @@ export class InternalStorageService {
 	}
 
 	@bindThis
+	public async deleteFile(key: string): Promise<void> {
+		await fs.promises.rm(this.resolvePath(key), { force: true });
+	}
+
+	@bindThis
 	public del(key: string) {
 		fs.unlink(this.resolvePath(key), () => {});
 	}

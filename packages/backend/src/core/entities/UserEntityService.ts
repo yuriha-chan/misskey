@@ -402,6 +402,16 @@ export class UserEntityService implements OnModuleInit {
 		return `${this.config.url}/users/${userId}`;
 	}
 
+	public async filterPublishedByOwner<T extends { userId: string }>(items: T[]): Promise<T[]> {
+		if (items.length === 0) return items;
+		const owners = [...new Set(items.map(item => item.userId))];
+		const deleted = await this.usersRepository.find({
+			where: { id: In(owners), isDeleted: true }, select: { id: true },
+		});
+		const hiddenOwners = new Set(deleted.map(owner => owner.id));
+		return items.filter(item => !hiddenOwners.has(item.userId));
+	}
+
 	public async pack<S extends 'MeDetailed' | 'UserDetailedNotMe' | 'UserDetailed' | 'UserLite' = 'UserLite'>(
 		src: MiUser['id'] | MiUser,
 		me?: { id: MiUser['id']; } | null | undefined,

@@ -10,7 +10,6 @@ import type { MiLocalUser } from '@/models/User.js';
 import type { MiAccessToken } from '@/models/AccessToken.js';
 import { MemoryKVCache } from '@/misc/cache.js';
 import type { MiApp } from '@/models/App.js';
-import { CacheService } from '@/core/CacheService.js';
 import { isNativeUserToken } from '@/misc/token.js';
 import { bindThis } from '@/decorators.js';
 
@@ -35,7 +34,6 @@ export class AuthenticateService implements OnApplicationShutdown {
 		@Inject(DI.appsRepository)
 		private appsRepository: AppsRepository,
 
-		private cacheService: CacheService,
 	) {
 		this.appCache = new MemoryKVCache<MiApp>(1000 * 60 * 60 * 24 * 7); // 1w
 	}
@@ -47,8 +45,7 @@ export class AuthenticateService implements OnApplicationShutdown {
 		}
 
 		if (isNativeUserToken(token)) {
-			const user = await this.cacheService.localUserByNativeTokenCache.fetch(token,
-				() => this.usersRepository.findOneBy({ token }) as Promise<MiLocalUser | null>);
+			const user = await this.usersRepository.findOneBy({ token }) as MiLocalUser | null;
 
 			if (user == null) {
 				throw new AuthenticationError('user not found');
@@ -68,14 +65,9 @@ export class AuthenticateService implements OnApplicationShutdown {
 				throw new AuthenticationError('invalid signature');
 			}
 
-			this.accessTokensRepository.update(accessToken.id, {
-				lastUsedAt: new Date(),
-			});
-
-			const user = await this.cacheService.localUserByIdCache.fetch(accessToken.userId,
-				() => this.usersRepository.findOneBy({
-					id: accessToken.userId,
-				}) as Promise<MiLocalUser>);
+			const user = await this.usersRepository.findOneBy({ id: accessToken.userId }) as MiLocalUser | null;
+			if (user == null) throw new AuthenticationError('user not found');
+			if (!user.isDeleted) void this.accessTokensRepository.update(accessToken.id, { lastUsedAt: new Date() });
 
 			if (accessToken.appId) {
 				const app = await this.appCache.fetch(accessToken.appId,

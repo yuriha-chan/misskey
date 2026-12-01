@@ -57,6 +57,9 @@ export const QUEUE_TYPES = [
 ] as const;
 
 const REPEATABLE_SYSTEM_JOB_DEF = [{
+	name: 'dispatchAccountDeletion',
+	pattern: '* * * * *',
+}, {
 	name: 'tickCharts',
 	pattern: '55 * * * *',
 }, {
@@ -111,6 +114,8 @@ export class QueueService {
 		@Inject('queue:postScheduledNote') public postScheduledNoteQueue: PostScheduledNoteQueue,
 		@Inject('queue:deliver') public deliverQueue: DeliverQueue,
 		@Inject('queue:inbox') public inboxQueue: InboxQueue,
+		@Inject('queue:accountErasure') private accountErasureQueue: Bull.Queue<Record<string, never>>,
+		@Inject('queue:deletionDelivery') private deletionDeliveryQueue: Bull.Queue<Record<string, never>>,
 		@Inject('queue:db') public dbQueue: DbQueue,
 		@Inject('queue:relationship') public relationshipQueue: RelationshipQueue,
 		@Inject('queue:objectStorage') public objectStorageQueue: ObjectStorageQueue,
@@ -584,6 +589,20 @@ export class QueueService {
 				count: 100,
 			},
 		});
+	}
+
+	@bindThis
+	public async dispatchAccountDeletion(): Promise<void> {
+		await Promise.all([
+			this.accountErasureQueue.add('erase', {}, { jobId: 'erase', priority: 1, removeOnComplete: true, removeOnFail: true }),
+			this.dispatchAccountDeletionNotifications(),
+			this.deletionDeliveryQueue.add('receipt', {}, { jobId: 'receipt', priority: 2, removeOnComplete: true, removeOnFail: true }),
+		]);
+	}
+
+	@bindThis
+	public async dispatchAccountDeletionNotifications(): Promise<void> {
+		await this.deletionDeliveryQueue.add('deliver', {}, { jobId: 'deliver', priority: 1, removeOnComplete: true, removeOnFail: true });
 	}
 
 	@bindThis

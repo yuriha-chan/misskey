@@ -39,7 +39,7 @@ export class EmailService {
 	}
 
 	@bindThis
-	public async sendEmail(to: string, subject: string, html: string, text: string) {
+	public async sendEmail(to: string, subject: string, html: string, text: string, options?: { timeout: number }) {
 		if (!this.meta.enableEmail) return;
 
 		const iconUrl = `${this.config.url}/static-assets/mi-white.png`;
@@ -55,6 +55,9 @@ export class EmailService {
 			secure: this.meta.smtpSecure,
 			ignoreTLS: !enableAuth,
 			proxy: this.config.proxySmtp,
+			connectionTimeout: options?.timeout,
+			greetingTimeout: options?.timeout,
+			socketTimeout: options?.timeout,
 			auth: enableAuth ? {
 				user: this.meta.smtpUser!,
 				pass: this.meta.smtpPass ?? undefined,

@@ -56,9 +56,8 @@ export class UserSuspendService {
 
 	@bindThis
 	public async unsuspend(user: MiUser, moderator: MiUser): Promise<void> {
-		await this.usersRepository.update(user.id, {
-			isSuspended: false,
-		});
+		const result = await this.usersRepository.update({ id: user.id, isDeleted: false }, { isSuspended: false });
+		if (result.affected !== 1) return;
 
 		this.moderationLogService.log(moderator, 'unsuspend', {
 			userId: user.id,

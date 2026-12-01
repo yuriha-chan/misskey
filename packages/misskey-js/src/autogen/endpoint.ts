@@ -1,6 +1,12 @@
 import type {
 	EmptyRequest,
 	EmptyResponse,
+	AccountDeletionReceiptKeyResponse,
+	AccountDeletionRequestNoticeRequest,
+	AccountDeletionSigninRequest,
+	AccountDeletionSigninResponse,
+	AccountDeletionStatusRequest,
+	AccountDeletionStatusResponse,
 	AdminAbuseReportNotificationRecipientCreateRequest,
 	AdminAbuseReportNotificationRecipientCreateResponse,
 	AdminAbuseReportNotificationRecipientDeleteRequest,
@@ -12,6 +18,10 @@ import type {
 	AdminAbuseReportNotificationRecipientUpdateResponse,
 	AdminAbuseUserReportsRequest,
 	AdminAbuseUserReportsResponse,
+	AdminAccountDeletionRequest,
+	AdminAccountDeletionResponse,
+	AdminAccountDeletionListRequest,
+	AdminAccountDeletionListResponse,
 	AdminAccountsCreateRequest,
 	AdminAccountsCreateResponse,
 	AdminAccountsDeleteRequest,
@@ -422,6 +432,8 @@ import type {
 	IChangePasswordRequest,
 	IClaimAchievementRequest,
 	IDeleteAccountRequest,
+	IDeleteAccountResponse,
+	IDeleteAccountOptionsResponse,
 	IExportFollowingRequest,
 	IFavoritesRequest,
 	IFavoritesResponse,
@@ -668,12 +680,18 @@ import type {
 } from './entities.js';
 
 export type Endpoints = {
+	'account-deletion/receipt-key': { req: EmptyRequest; res: AccountDeletionReceiptKeyResponse };
+	'account-deletion/request-notice': { req: AccountDeletionRequestNoticeRequest; res: EmptyResponse };
+	'account-deletion/signin': { req: AccountDeletionSigninRequest; res: AccountDeletionSigninResponse };
+	'account-deletion/status': { req: AccountDeletionStatusRequest; res: AccountDeletionStatusResponse };
 	'admin/abuse-report/notification-recipient/create': { req: AdminAbuseReportNotificationRecipientCreateRequest; res: AdminAbuseReportNotificationRecipientCreateResponse };
 	'admin/abuse-report/notification-recipient/delete': { req: AdminAbuseReportNotificationRecipientDeleteRequest; res: EmptyResponse };
 	'admin/abuse-report/notification-recipient/list': { req: AdminAbuseReportNotificationRecipientListRequest; res: AdminAbuseReportNotificationRecipientListResponse };
 	'admin/abuse-report/notification-recipient/show': { req: AdminAbuseReportNotificationRecipientShowRequest; res: AdminAbuseReportNotificationRecipientShowResponse };
 	'admin/abuse-report/notification-recipient/update': { req: AdminAbuseReportNotificationRecipientUpdateRequest; res: AdminAbuseReportNotificationRecipientUpdateResponse };
 	'admin/abuse-user-reports': { req: AdminAbuseUserReportsRequest; res: AdminAbuseUserReportsResponse };
+	'admin/account-deletion': { req: AdminAccountDeletionRequest; res: AdminAccountDeletionResponse };
+	'admin/account-deletion-list': { req: AdminAccountDeletionListRequest; res: AdminAccountDeletionListResponse };
 	'admin/accounts/create': { req: AdminAccountsCreateRequest; res: AdminAccountsCreateResponse };
 	'admin/accounts/delete': { req: AdminAccountsDeleteRequest; res: EmptyResponse };
 	'admin/accounts/find-by-email': { req: AdminAccountsFindByEmailRequest; res: AdminAccountsFindByEmailResponse };
@@ -941,7 +959,8 @@ export type Endpoints = {
 	'i/authorized-apps': { req: IAuthorizedAppsRequest; res: IAuthorizedAppsResponse };
 	'i/change-password': { req: IChangePasswordRequest; res: EmptyResponse };
 	'i/claim-achievement': { req: IClaimAchievementRequest; res: EmptyResponse };
-	'i/delete-account': { req: IDeleteAccountRequest; res: EmptyResponse };
+	'i/delete-account': { req: IDeleteAccountRequest; res: IDeleteAccountResponse };
+	'i/delete-account-options': { req: EmptyRequest; res: IDeleteAccountOptionsResponse };
 	'i/export-antennas': { req: EmptyRequest; res: EmptyResponse };
 	'i/export-blocking': { req: EmptyRequest; res: EmptyResponse };
 	'i/export-clips': { req: EmptyRequest; res: EmptyResponse };

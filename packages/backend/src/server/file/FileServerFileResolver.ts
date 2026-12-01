@@ -4,6 +4,7 @@
  */
 
 import * as fs from 'node:fs';
+import { Brackets } from 'typeorm';
 import type { DriveFilesRepository, MiDriveFile } from '@/models/_.js';
 import { createTemp } from '@/misc/create-temp.js';
 import type { DownloadService } from '@/core/DownloadService.js';
@@ -73,9 +74,12 @@ export class FileServerFileResolver {
 	public async resolveFileByAccessKey(key: string): Promise<FileResolveResult> {
 		// Fetch drive file
 		const file = await this.driveFilesRepository.createQueryBuilder('file')
-			.where('file.accessKey = :accessKey', { accessKey: key })
-			.orWhere('file.thumbnailAccessKey = :thumbnailAccessKey', { thumbnailAccessKey: key })
-			.orWhere('file.webpublicAccessKey = :webpublicAccessKey', { webpublicAccessKey: key })
+			.leftJoin('file.user', 'owner')
+			.where(new Brackets(query => query
+				.where('file.accessKey = :key')
+				.orWhere('file.thumbnailAccessKey = :key')
+				.orWhere('file.webpublicAccessKey = :key')), { key })
+			.andWhere('COALESCE(owner.isDeleted, FALSE) = FALSE')
 			.getOne();
 
 		if (file == null) return { kind: 'not-found' };

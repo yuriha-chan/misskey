@@ -178,6 +178,14 @@ export class SearchService {
 	}
 
 	@bindThis
+	public async eraseNoteFromIndex(note: MiNote): Promise<void> {
+		if (!this.meilisearchNoteIndex || !['home', 'public'].includes(note.visibility)) return;
+		const deletion = this.meilisearchNoteIndex.deleteDocument(note.id);
+		const task = await deletion.waitTask();
+		if (task.status !== 'succeeded') throw new Error('Note could not be erased from the search index');
+	}
+
+	@bindThis
 	public async searchNote(
 		q: string,
 		me: MiUser | null,

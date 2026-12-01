@@ -6,7 +6,7 @@
 import { defineAsyncComponent } from 'vue';
 import type { AsyncComponentLoader } from 'vue';
 import type { RouteDef } from '@/lib/nirax.js';
-import { $i, iAmModerator } from '@/i.js';
+import { $i, iAmAdmin, iAmModerator } from '@/i.js';
 import MkLoading from '@/pages/_loading_.vue';
 import MkError from '@/pages/_error_.vue';
 import PageTimeline from '@/pages/timeline.vue';
@@ -25,6 +25,9 @@ export const ROUTE_DEF = [{
 	name: 'index',
 	path: '/',
 	component: $i ? PageTimeline : page(() => import('@/pages/welcome.vue')),
+}, {
+	path: '/account-deletion/:id?',
+	component: page(() => import('@/pages/account-deletion.vue')),
 }, {
 	path: '/timeline',
 	component: PageTimeline,
@@ -188,6 +191,10 @@ export const ROUTE_DEF = [{
 		path: '/accounts',
 		name: 'profile',
 		component: page(() => import('@/pages/settings/accounts.vue')),
+	}, {
+		path: '/delete-account',
+		name: 'deleteAccount',
+		component: page(() => import('@/pages/settings/delete-account.vue')),
 	}, {
 		path: '/other',
 		name: 'other',
@@ -394,6 +401,10 @@ export const ROUTE_DEF = [{
 		path: '/users',
 		name: 'users',
 		component: page(() => import('@/pages/admin/users.vue')),
+	}, {
+		path: '/account-deletion',
+		name: 'accountDeletion',
+		component: iAmAdmin ? page(() => import('@/pages/admin/account-deletion.vue')) : page(() => import('@/pages/not-found.vue')),
 	}, {
 		path: '/emojis',
 		name: 'emojis',

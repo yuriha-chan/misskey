@@ -106,7 +106,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				? { id: ps.userId }
 				: { usernameLower: ps.username.toLowerCase(), host: this.utilityService.toPunyNullable(ps.host) ?? IsNull() });
 
-			if (user == null) {
+			if (user == null || user.isDeleted) {
 				throw new ApiError(meta.errors.noSuchUser);
 			}
 
@@ -136,7 +136,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 
 			const query = this.queryService.makePaginationQuery(this.followingsRepository.createQueryBuilder('following'), ps.sinceId, ps.untilId, ps.sinceDate, ps.untilDate)
 				.andWhere('following.followeeId = :userId', { userId: user.id })
-				.innerJoinAndSelect('following.follower', 'follower');
+				.innerJoinAndSelect('following.follower', 'follower', 'follower.isDeleted = FALSE');
 
 			const followings = await query
 				.limit(ps.limit)

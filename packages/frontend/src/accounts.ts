@@ -153,7 +153,11 @@ export async function refreshCurrentAccount() {
 	return fetchAccount($i.token, $i.id).then(replaceCurrentAccountData).catch(reason => {
 		if (reason === isAccountDeleted) {
 			removeAccount(host, me.id);
-			if (Object.keys(store.s.accountTokens).length > 0) {
+			const path = window.location.pathname;
+			const deletionStatus = path === '/account-deletion' || path.startsWith('/account-deletion/');
+			if (deletionStatus) {
+				signout(false, path);
+			} else if (Object.keys(store.s.accountTokens).length > 0) {
 				login(Object.values(store.s.accountTokens)[0]);
 			} else {
 				signout();

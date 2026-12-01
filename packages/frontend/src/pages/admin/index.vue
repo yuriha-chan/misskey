@@ -34,6 +34,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 import { onActivated, onMounted, onUnmounted, provide, watch, ref, computed } from 'vue';
 import type { SuperMenuDef } from '@/components/MkSuperMenu.vue';
 import type { PageMetadata } from '@/page.js';
+import { iAmAdmin } from '@/i.js';
 import { i18n } from '@/i18n.js';
 import MkSuperMenu from '@/components/MkSuperMenu.vue';
 import MkInfo from '@/components/MkInfo.vue';
@@ -111,7 +112,12 @@ const menuDef = computed<SuperMenuDef[]>(() => [{
 		text: i18n.ts.users,
 		to: '/admin/users',
 		active: currentPage.value?.route.name === 'users',
-	}, {
+	}, ...(iAmAdmin ? [{
+		icon: 'ti ti-user-x',
+		text: i18n.ts._accountDelete.manageErasure,
+		to: '/admin/account-deletion',
+		active: currentPage.value?.route.name === 'accountDeletion',
+	}] : []), {
 		icon: 'ti ti-user-plus',
 		text: i18n.ts.invite,
 		to: '/admin/invites',

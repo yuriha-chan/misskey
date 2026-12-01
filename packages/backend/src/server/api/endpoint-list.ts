@@ -10,6 +10,10 @@
  * This file is used to generate API documentation and EndpointsModule.
  */
 
+export * as 'account-deletion/receipt-key' from './endpoints/account-deletion/receipt-key.js';
+export * as 'account-deletion/request-notice' from './endpoints/account-deletion/request-notice.js';
+export * as 'account-deletion/signin' from './endpoints/account-deletion/signin.js';
+export * as 'account-deletion/status' from './endpoints/account-deletion/status.js';
 export * as 'admin/abuse-report/notification-recipient/create' from './endpoints/admin/abuse-report/notification-recipient/create.js';
 export * as 'admin/abuse-report/notification-recipient/delete' from './endpoints/admin/abuse-report/notification-recipient/delete.js';
 export * as 'admin/abuse-report/notification-recipient/list' from './endpoints/admin/abuse-report/notification-recipient/list.js';
@@ -34,6 +38,8 @@ export * as 'admin/avatar-decorations/update' from './endpoints/admin/avatar-dec
 export * as 'admin/captcha/current' from './endpoints/admin/captcha/current.js';
 export * as 'admin/captcha/save' from './endpoints/admin/captcha/save.js';
 export * as 'admin/delete-account' from './endpoints/admin/delete-account.js';
+export * as 'admin/account-deletion' from './endpoints/admin/account-deletion.js';
+export * as 'admin/account-deletion-list' from './endpoints/admin/account-deletion-list.js';
 export * as 'admin/delete-all-files-of-a-user' from './endpoints/admin/delete-all-files-of-a-user.js';
 export * as 'admin/drive/clean-remote-files' from './endpoints/admin/drive/clean-remote-files.js';
 export * as 'admin/drive/cleanup' from './endpoints/admin/drive/cleanup.js';
@@ -259,6 +265,7 @@ export * as 'i/authorized-apps' from './endpoints/i/authorized-apps.js';
 export * as 'i/change-password' from './endpoints/i/change-password.js';
 export * as 'i/claim-achievement' from './endpoints/i/claim-achievement.js';
 export * as 'i/delete-account' from './endpoints/i/delete-account.js';
+export * as 'i/delete-account-options' from './endpoints/i/delete-account-options.js';
 export * as 'i/export-antennas' from './endpoints/i/export-antennas.js';
 export * as 'i/export-blocking' from './endpoints/i/export-blocking.js';
 export * as 'i/export-clips' from './endpoints/i/export-clips.js';
