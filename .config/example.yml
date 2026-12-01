@@ -472,3 +472,11 @@ proxyBypassHosts:
 #     # Disable query truncation. If set to true, the full text of the query will be output to the log.
 #     # default: false
 #     disableQueryTruncation: false
+
+# Days before erasure begins, days after that date to retain a signing key when
+# requested, and days after completion to retain the receipt reference and delivery results.
+# Requests for federated deletion notices close one hour before the signing key expires.
+#accountDeletion:
+#  waitDays: 7
+#  signingKeyRetentionDays: 7
+#  recordRetentionDays: 365

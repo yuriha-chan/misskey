@@ -448,6 +448,15 @@ export class ClientServerService {
 			}));
 		};
 
+		fastify.get('/account-deletion/:id?', async (_, reply) => {
+			reply.header('X-Robots-Tag', 'noindex');
+			return await HtmlTemplateService.replyHtml(reply.header('Cache-Control', 'no-store'), BasePage({
+				...await this.htmlTemplateService.getCommonData(),
+				title: this.meta.name ?? 'Misskey',
+				noindex: true,
+			}));
+		});
+
 		// URL preview endpoint
 		fastify.get<{ Querystring: { url: string; lang: string; } }>('/url', (request, reply) => this.urlPreviewService.handle(request, reply));
 
@@ -596,6 +605,7 @@ export class ClientServerService {
 
 			if (
 				note &&
+				!note.user!.isDeleted &&
 				!note.user!.requireSigninToViewContents &&
 				(this.meta.ugcVisibilityForVisitor === 'all' ||
 					(this.meta.ugcVisibilityForVisitor === 'local' && note.userHost == null)
@@ -629,7 +639,7 @@ export class ClientServerService {
 				host: host ?? IsNull(),
 			});
 
-			if (user == null) return;
+			if (user == null || user.isDeleted) return await renderBase(reply);
 
 			const page = await this.pagesRepository.findOneBy({
 				name: request.params.page,
@@ -664,7 +674,7 @@ export class ClientServerService {
 				id: request.params.id,
 			});
 
-			if (flash) {
+			if (flash && !await this.usersRepository.existsBy({ id: flash.userId, isDeleted: true })) {
 				const _flash = await this.flashEntityService.pack(flash);
 				const profile = await this.userProfilesRepository.findOneByOrFail({ userId: flash.userId });
 				reply.header('Cache-Control', 'public, max-age=15');
@@ -688,7 +698,7 @@ export class ClientServerService {
 				id: request.params.clip,
 			});
 
-			if (clip && clip.isPublic) {
+			if (clip?.isPublic && !await this.usersRepository.existsBy({ id: clip.userId, isDeleted: true })) {
 				const _clip = await this.clipEntityService.pack(clip);
 				const profile = await this.userProfilesRepository.findOneByOrFail({ userId: clip.userId });
 				reply.header('Cache-Control', 'public, max-age=15');
@@ -713,7 +723,7 @@ export class ClientServerService {
 		fastify.get<{ Params: { post: string; } }>('/gallery/:post', async (request, reply) => {
 			const post = await this.galleryPostsRepository.findOneBy({ id: request.params.post });
 
-			if (post) {
+			if (post && !await this.usersRepository.existsBy({ id: post.userId, isDeleted: true })) {
 				const _post = await this.galleryPostEntityService.pack(post);
 				const profile = await this.userProfilesRepository.findOneByOrFail({ userId: post.userId });
 				reply.header('Cache-Control', 'public, max-age=15');
@@ -860,7 +870,7 @@ export class ClientServerService {
 				isPublic: true,
 			});
 
-			if (clip == null) return;
+			if (clip == null || await this.usersRepository.existsBy({ id: clip.userId, isDeleted: true })) return;
 
 			const _clip = await this.clipEntityService.pack(clip);
 

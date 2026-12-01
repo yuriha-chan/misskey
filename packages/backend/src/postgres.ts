@@ -61,6 +61,10 @@ import { MiSwSubscription } from '@/models/SwSubscription.js';
 import { MiUsedUsername } from '@/models/UsedUsername.js';
 import { MiUser } from '@/models/User.js';
 import { MiUserIp } from '@/models/UserIp.js';
+import { MiDeletionRequest } from '@/models/DeletionRequest.js';
+import { MiDeletionDelivery } from '@/models/DeletionDelivery.js';
+import { MiDeletionNote } from '@/models/DeletionNote.js';
+import { MiDeletionReceiptKey } from '@/models/DeletionReceiptKey.js';
 import { MiUserKeypair } from '@/models/UserKeypair.js';
 import { MiUserList } from '@/models/UserList.js';
 import { MiUserListFavorite } from '@/models/UserListFavorite.js';
@@ -188,6 +192,10 @@ export const entities = [
 	MiAccessToken,
 	MiUser,
 	MiUserProfile,
+	MiDeletionRequest,
+	MiDeletionDelivery,
+	MiDeletionNote,
+	MiDeletionReceiptKey,
 	MiUserKeypair,
 	MiUserPublickey,
 	MiUserList,

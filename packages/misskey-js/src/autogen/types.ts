@@ -2,6 +2,42 @@
 /* eslint @typescript-eslint/no-explicit-any: 0 */
 
 export type paths = {
+    '/account-deletion/receipt-key': {
+        /**
+         * account-deletion/receipt-key
+         * @description No description provided.
+         *
+         *     **Credential required**: *No*
+         */
+        post: operations['account-deletion___receipt-key'];
+    };
+    '/account-deletion/request-notice': {
+        /**
+         * account-deletion/request-notice
+         * @description No description provided.
+         *
+         *     **Credential required**: *No*
+         */
+        post: operations['account-deletion___request-notice'];
+    };
+    '/account-deletion/signin': {
+        /**
+         * account-deletion/signin
+         * @description No description provided.
+         *
+         *     **Credential required**: *No*
+         */
+        post: operations['account-deletion___signin'];
+    };
+    '/account-deletion/status': {
+        /**
+         * account-deletion/status
+         * @description No description provided.
+         *
+         *     **Credential required**: *No*
+         */
+        post: operations['account-deletion___status'];
+    };
     '/admin/abuse-report/notification-recipient/create': {
         /**
          * admin/abuse-report/notification-recipient/create
@@ -60,6 +96,24 @@ export type paths = {
          *     **Credential required**: *Yes* / **Permission**: *read:admin:abuse-user-reports*
          */
         post: operations['admin___abuse-user-reports'];
+    };
+    '/admin/account-deletion': {
+        /**
+         * admin/account-deletion
+         * @description No description provided.
+         *
+         *     **Credential required**: *Yes* / **Permission**: *write:admin:delete-account*
+         */
+        post: operations['admin___account-deletion'];
+    };
+    '/admin/account-deletion-list': {
+        /**
+         * admin/account-deletion-list
+         * @description No description provided.
+         *
+         *     **Credential required**: *Yes* / **Permission**: *write:admin:delete-account*
+         */
+        post: operations['admin___account-deletion-list'];
     };
     '/admin/accounts/create': {
         /**
@@ -2494,6 +2548,16 @@ export type paths = {
          *     **Credential required**: *Yes*
          */
         post: operations['i___delete-account'];
+    };
+    '/i/delete-account-options': {
+        /**
+         * i/delete-account-options
+         * @description No description provided.
+         *
+         *     **Internal Endpoint**: This endpoint is an API for the misskey mainframe and is not intended for use by third parties.
+         *     **Credential required**: *Yes*
+         */
+        post: operations['i___delete-account-options'];
     };
     '/i/export-antennas': {
         /**
@@ -5734,6 +5798,333 @@ export type components = {
 };
 export type $defs = Record<string, never>;
 export interface operations {
+    'account-deletion___receipt-key': {
+        responses: {
+            /** @description OK (with results) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': {
+                        publicKey: string;
+                    };
+                };
+            };
+            /** @description Client error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Authentication error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Forbidden error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description I'm Ai */
+            418: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+        };
+    };
+    'account-deletion___request-notice': {
+        requestBody: {
+            content: {
+                'application/json': {
+                    id: string;
+                    statusToken: string;
+                    url: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK (without any results) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+            };
+            /** @description Client error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Authentication error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Forbidden error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description I'm Ai */
+            418: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+        };
+    };
+    'account-deletion___signin': {
+        requestBody: {
+            content: {
+                'application/json': {
+                    id: string;
+                    password: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK (with results) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': {
+                        statusToken: string;
+                    };
+                };
+            };
+            /** @description Client error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Authentication error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Forbidden error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description I'm Ai */
+            418: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+        };
+    };
+    'account-deletion___status': {
+        requestBody: {
+            content: {
+                'application/json': {
+                    id: string;
+                    statusToken: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK (with results) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: date-time */
+                        acceptedAt: string;
+                        /** Format: date-time */
+                        eraseAt: string;
+                        /** Format: date-time */
+                        keyExpiresAt: string | null;
+                        /** Format: date-time */
+                        resendUntil: string | null;
+                        statusUrl: string;
+                        receipt: {
+                            /** @enum {string} */
+                            algorithm: 'Ed25519';
+                            payload: string;
+                            signature: string;
+                        };
+                        delayed: boolean;
+                        progress: {
+                            /** @enum {string} */
+                            step: 'notes' | 'drive' | 'pages' | 'publishedContent' | 'account' | 'signingKey' | 'statusAccess';
+                            /** @enum {string} */
+                            state: 'waiting' | 'scheduled' | 'running' | 'intervention' | 'completed';
+                            /** Format: date-time */
+                            startedAt: string | null;
+                            /** Format: date-time */
+                            completedAt: string | null;
+                            deleted: number | null;
+                            total: number | null;
+                        }[];
+                        deliveries: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            state: 'checking' | 'pending' | 'accepted' | 'confirmed' | 'rejected' | 'failed';
+                            reason: string | null;
+                            /** Format: date-time */
+                            updatedAt: string;
+                            url: string;
+                        }[];
+                        contactEmail: string | null;
+                    };
+                };
+            };
+            /** @description Client error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Authentication error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Forbidden error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description I'm Ai */
+            418: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+        };
+    };
     'admin___abuse-report___notification-recipient___create': {
         requestBody: {
             content: {
@@ -6132,6 +6523,199 @@ export interface operations {
                         /** @enum {string|null} */
                         resolvedAs: 'accept' | 'reject' | null;
                         moderationNote: string;
+                    }[];
+                };
+            };
+            /** @description Client error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Authentication error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Forbidden error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description I'm Ai */
+            418: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+        };
+    };
+    'admin___account-deletion': {
+        requestBody: {
+            content: {
+                'application/json': {
+                    id: string;
+                    /**
+                     * @default inspect
+                     * @enum {string}
+                     */
+                    action?: 'inspect' | 'pause' | 'resume';
+                    /** @default 0 */
+                    deliveryOffset?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK (with results) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: misskey:id */
+                        userId: string;
+                        /** Format: date-time */
+                        acceptedAt: string;
+                        /** Format: date-time */
+                        eraseAt: string;
+                        /** Format: date-time */
+                        completedAt: string | null;
+                        /** Format: date-time */
+                        expiresAt: string | null;
+                        paused: boolean;
+                        failure: string | null;
+                        progress: {
+                            /** @enum {string} */
+                            step: 'notes' | 'drive' | 'pages' | 'publishedContent' | 'account' | 'signingKey' | 'statusAccess';
+                            /** @enum {string} */
+                            state: 'waiting' | 'scheduled' | 'running' | 'intervention' | 'completed';
+                            /** Format: date-time */
+                            startedAt: string | null;
+                            /** Format: date-time */
+                            completedAt: string | null;
+                            deleted: number | null;
+                            total: number | null;
+                        }[];
+                        deliveries: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            state: 'checking' | 'pending' | 'accepted' | 'confirmed' | 'rejected' | 'failed';
+                            reason: string | null;
+                            /** Format: date-time */
+                            updatedAt: string;
+                            submittedUrl: string | null;
+                            inbox: string | null;
+                            objectUri: string | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Client error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Authentication error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Forbidden error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description I'm Ai */
+            418: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+        };
+    };
+    'admin___account-deletion-list': {
+        requestBody: {
+            content: {
+                'application/json': {
+                    /** Format: misskey:id */
+                    userId?: string;
+                    beforeId?: string;
+                    /** @default 30 */
+                    limit?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK (with results) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: misskey:id */
+                        userId: string;
+                        /** Format: date-time */
+                        acceptedAt: string;
+                        /** Format: date-time */
+                        eraseAt: string;
+                        /** Format: date-time */
+                        completedAt: string | null;
+                        paused: boolean;
+                        failure: string | null;
                     }[];
                 };
             };
@@ -25382,14 +25966,109 @@ export interface operations {
                 'application/json': {
                     password: string;
                     token?: string | null;
+                    /** @default false */
+                    retainKey?: boolean;
                 };
             };
         };
         responses: {
-            /** @description OK (without any results) */
-            204: {
+            /** @description OK (with results) */
+            200: {
                 headers: {
                     [name: string]: unknown;
+                };
+                content: {
+                    'application/json': {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: date-time */
+                        acceptedAt: string;
+                        /** Format: date-time */
+                        eraseAt: string;
+                        /** Format: date-time */
+                        keyExpiresAt: string | null;
+                        /** Format: date-time */
+                        resendUntil: string | null;
+                        statusUrl: string;
+                        receipt: {
+                            /** @enum {string} */
+                            algorithm: 'Ed25519';
+                            payload: string;
+                            signature: string;
+                        };
+                    };
+                };
+            };
+            /** @description Client error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Authentication error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Forbidden error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description I'm Ai */
+            418: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': components['schemas']['Error'];
+                };
+            };
+        };
+    };
+    'i___delete-account-options': {
+        responses: {
+            /** @description OK (with results) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    'application/json': {
+                        waitDays: number;
+                        signingKeyRetentionDays: number;
+                        resendCutoffHours: number;
+                        hasSigningKey: boolean;
+                    };
                 };
             };
             /** @description Client error */

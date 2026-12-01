@@ -74,12 +74,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 					<template #icon><SearchIcon><i class="ti ti-alert-triangle"></i></SearchIcon></template>
 					<template #label><SearchLabel>{{ i18n.ts.closeAccount }}</SearchLabel></template>
 
-					<div class="_gaps_m">
-						<FormInfo warn>{{ i18n.ts._accountDelete.mayTakeTime }}</FormInfo>
-						<FormInfo>{{ i18n.ts._accountDelete.sendEmail }}</FormInfo>
-						<MkButton v-if="!$i.isDeleted" danger @click="deleteAccount"><SearchText>{{ i18n.ts._accountDelete.requestAccountDelete }}</SearchText></MkButton>
-						<MkButton v-else disabled>{{ i18n.ts._accountDelete.inProgress }}</MkButton>
-					</div>
+					<FormLink to="/settings/delete-account"><SearchText>{{ i18n.ts._accountDelete.requestAccountDelete }}</SearchText></FormLink>
 				</MkFolder>
 			</SearchMarker>
 
@@ -164,7 +159,6 @@ import { definePage } from '@/page.js';
 import FormSection from '@/components/form/section.vue';
 import { prefer } from '@/preferences.js';
 import MkRolePreview from '@/components/MkRolePreview.vue';
-import { signout } from '@/signout.js';
 import { hideAllTips as _hideAllTips, resetAllTips as _resetAllTips } from '@/tips.js';
 import { suggestReload } from '@/utility/reload-suggest.js';
 import { cloudBackup } from '@/preferences/utility.js';
@@ -184,30 +178,6 @@ const enableWebTranslatorApi = prefer.model('experimental.enableWebTranslatorApi
 watch(skipNoteRender, () => {
 	suggestReload();
 });
-
-async function deleteAccount() {
-	{
-		const { canceled } = await os.confirm({
-			type: 'warning',
-			text: i18n.ts.deleteAccountConfirm,
-		});
-		if (canceled) return;
-	}
-
-	const auth = await os.authenticateDialog();
-	if (auth.canceled) return;
-
-	await os.apiWithDialog('i/delete-account', {
-		password: auth.result.password,
-		token: auth.result.token,
-	});
-
-	await os.alert({
-		title: i18n.ts._accountDelete.started,
-	});
-
-	await signout();
-}
 
 function resetAllTips() {
 	_resetAllTips();

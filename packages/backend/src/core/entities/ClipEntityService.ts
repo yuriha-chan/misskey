@@ -62,10 +62,11 @@ export class ClipEntityService {
 		clips: MiClip[],
 		me?: { id: MiUser['id'] } | null | undefined,
 	) {
-		const _users = clips.map(({ user, userId }) => user ?? userId);
+		const published = await this.userEntityService.filterPublishedByOwner(clips);
+		const _users = published.map(({ user, userId }) => user ?? userId);
 		const _userMap = await this.userEntityService.packMany(_users, me)
 			.then(users => new Map(users.map(u => [u.id, u])));
-		return Promise.all(clips.map(clip => this.pack(clip, me, { packedUser: _userMap.get(clip.userId) })));
+		return Promise.all(published.map(clip => this.pack(clip, me, { packedUser: _userMap.get(clip.userId) })));
 	}
 }
 

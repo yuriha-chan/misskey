@@ -87,6 +87,8 @@ interface IEndpointMetaBase {
 	 * 省略した場合は false として解釈されます。
 	 */
 	readonly secure?: boolean;
+	readonly allowSuspended?: boolean;
+	readonly sensitiveParams?: readonly string[];
 
 	/**
 	 * エンドポイントの種類

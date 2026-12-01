@@ -12,7 +12,7 @@ import { clear } from '@/utility/idb-proxy.js';
 import { $i } from '@/i.js';
 import { encodePushSubscriptionKey } from '@/utility/encode-push-subscription-key.js';
 
-export async function signout(showWaiting = true) {
+export async function signout(showWaiting = true, redirectTo = '/') {
 	if (!$i) return;
 
 	if (showWaiting) {
@@ -84,5 +84,5 @@ export async function signout(showWaiting = true) {
 	}
 	//#endregion
 
-	unisonReload('/');
+	unisonReload(redirectTo);
 }

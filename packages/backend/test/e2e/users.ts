@@ -250,10 +250,14 @@ describe('ユーザー', () => {
 		await successfulApiCall({ endpoint: 'i/update', parameters: { description: '#user_testuserSuspended' }, user: userSuspended });
 		await api('admin/suspend-user', { userId: userSuspended.id }, root);
 		userDeletedBySelf = await signup({ username: 'userDeletedBySelf', password: 'userDeletedBySelf' });
-		await post(userDeletedBySelf, { text: 'test' });
+		const selfDeletionNote = await post(userDeletedBySelf, { text: 'test' });
+		await post(alice, { text: 'test', replyId: selfDeletionNote.id });
+		await successfulApiCall({ endpoint: 'i/update', parameters: { description: '#user_testuserDeletedBySelf' }, user: userDeletedBySelf });
 		await api('i/delete-account', { password: 'userDeletedBySelf' }, userDeletedBySelf);
 		userDeletedByAdmin = await signup({ username: 'userDeletedByAdmin' });
-		await post(userDeletedByAdmin, { text: 'test' });
+		const adminDeletionNote = await post(userDeletedByAdmin, { text: 'test' });
+		await post(alice, { text: 'test', replyId: adminDeletionNote.id });
+		await successfulApiCall({ endpoint: 'i/update', parameters: { description: '#user_testuserDeletedByAdmin' }, user: userDeletedByAdmin });
 		await api('admin/delete-account', { userId: userDeletedByAdmin.id }, root);
 		userFollowingAlice = await signup({ username: 'userFollowingAlice' });
 		await post(userFollowingAlice, { text: 'test' });
@@ -596,8 +600,8 @@ describe('ユーザー', () => {
 		{ label: '承認制ユーザーが含まれる', user: () => userLocking },
 		{ label: 'サイレンスユーザーが含まれる', user: () => userSilenced },
 		{ label: 'サスペンドユーザーが含まれない', user: () => userSuspended, excluded: true },
-		{ label: '削除済ユーザーが含まれる', user: () => userDeletedBySelf },
-		{ label: '削除済(byAdmin)ユーザーが含まれる', user: () => userDeletedByAdmin },
+		{ label: '退会したユーザーが含まれない', user: () => userDeletedBySelf, excluded: true },
+		{ label: '管理者が削除したユーザーが含まれない', user: () => userDeletedByAdmin, excluded: true },
 	] as const)('をリスト形式で取得することができ、結果に$label', async ({ user, excluded }) => {
 		const parameters = { limit: 100 };
 		const response = await successfulApiCall({ endpoint: 'users', parameters, user: alice });
@@ -635,12 +639,6 @@ describe('ユーザー', () => {
 		{ label: 'サイレンスになっている', user: () => userSilenced, selector: (user: misskey.entities.UserDetailed) => user.isSilenced },
 		// FIXME: 落ちる
 		//{ label: 'サスペンドになっている', user: () => userSuspended, selector: (user: misskey.entities.UserDetailed) => user.isSuspended },
-		{ label: '削除済みになっている', user: () => userDeletedBySelf, me: () => userDeletedBySelf, selector: (user: misskey.entities.MeDetailed) => user.isDeleted },
-		// @ts-expect-error UserDetailedNotMe doesn't include isDeleted
-		{ label: '自分以外から見たときは削除済みか判定できない', user: () => userDeletedBySelf, selector: (user: misskey.entities.UserDetailedNotMe) => user.isDeleted, expected: () => undefined },
-		{ label: '削除済み(byAdmin)になっている', user: () => userDeletedByAdmin, me: () => userDeletedByAdmin, selector: (user: misskey.entities.MeDetailed) => user.isDeleted },
-		// @ts-expect-error UserDetailedNotMe doesn't include isDeleted
-		{ label: '自分以外から見たときは削除済み(byAdmin)か判定できない', user: () => userDeletedByAdmin, selector: (user: misskey.entities.UserDetailedNotMe) => user.isDeleted, expected: () => undefined },
 		{ label: 'フォロー中になっている', user: () => userFollowedByAlice, selector: (user: misskey.entities.UserDetailed) => user.isFollowing },
 		{ label: 'フォローされている', user: () => userFollowingAlice, selector: (user: misskey.entities.UserDetailed) => user.isFollowed },
 		{ label: 'ブロック中になっている', user: () => userBlockedByAlice, selector: (user: misskey.entities.UserDetailed) => user.isBlocking },
@@ -652,6 +650,14 @@ describe('ユーザー', () => {
 	] as const)('を取得することができ、$labelこと', async ({ user, me, selector, expected }) => {
 		const response = await successfulApiCall({ endpoint: 'users/show', parameters: { userId: user().id }, user: me?.() ?? alice });
 		assert.strictEqual(selector(response as any), (expected ?? ((): true => true))());
+	});
+
+	test.each([
+		{ label: '本人による退会', user: () => userDeletedBySelf },
+		{ label: '管理者による削除', user: () => userDeletedByAdmin },
+	])('$labelの受付後は公開プロフィールと通常認証を停止する', async ({ user }) => {
+		assert.strictEqual((await api('users/show', { userId: user().id }, alice)).status, 404);
+		assert.strictEqual((await api('i', {}, user())).status, 403);
 	});
 	test('を取得することができ、Publicなロールがセットされていること', async () => {
 		const response = await successfulApiCall({ endpoint: 'users/show', parameters: { userId: userRolePublic.id }, user: alice });
@@ -711,9 +717,8 @@ describe('ユーザー', () => {
 		{ label: 'サスペンドユーザーが（モデレーターが見るときは）含まれる', user: () => userSuspended, me: () => root },
 		// BUG サスペンドユーザーを一般ユーザーから見るとrootユーザーが返ってくる
 		//{ label: 'サスペンドユーザーが（一般ユーザーが見るときは）含まれない', user: () => userSuspended, me: () => bob, excluded: true },
-		{ label: '削除済ユーザーが含まれる', user: () => userDeletedBySelf },
-		{ label: '削除済(byAdmin)ユーザーが含まれる', user: () => userDeletedByAdmin },
-		// @ts-expect-error excluded は上でコメントアウトされているので
+		{ label: '退会したユーザーが含まれない', user: () => userDeletedBySelf, excluded: true },
+		{ label: '管理者が削除したユーザーが含まれない', user: () => userDeletedByAdmin, excluded: true },
 	] as const)('をID指定のリスト形式で取得することができ、結果に$label', async ({ user, me, excluded }) => {
 		const parameters = { userIds: [user().id] };
 		const response = await successfulApiCall({ endpoint: 'users/show', parameters, user: me?.() ?? alice });
@@ -751,9 +756,9 @@ describe('ユーザー', () => {
 		{ label: '承認制ユーザーが含まれる', user: () => userLocking },
 		{ label: 'サイレンスユーザーが含まれる', user: () => userSilenced },
 		{ label: 'サスペンドユーザーが含まれない', user: () => userSuspended, excluded: true },
-		{ label: '削除済ユーザーが含まれる', user: () => userDeletedBySelf },
-		{ label: '削除済(byAdmin)ユーザーが含まれる', user: () => userDeletedByAdmin },
-	] as const)('を検索することができ、結果に$labelが含まれる', async ({ user, excluded }) => {
+		{ label: '退会したユーザーが含まれない', user: () => userDeletedBySelf, excluded: true },
+		{ label: '管理者が削除したユーザーが含まれない', user: () => userDeletedByAdmin, excluded: true },
+	] as const)('を検索することができ、結果に$label', async ({ user, excluded }) => {
 		const parameters = { query: user().username, limit: 1 };
 		const response = await successfulApiCall({ endpoint: 'users/search', parameters, user: alice });
 		const expected = (excluded ?? false) ? [] : [await show(user().id, alice)];
@@ -788,8 +793,8 @@ describe('ユーザー', () => {
 		{ label: '承認制ユーザーが含まれる', user: () => userLocking },
 		{ label: 'サイレンスユーザーが含まれる', user: () => userSilenced },
 		{ label: 'サスペンドユーザーが含まれない', user: () => userSuspended, excluded: true },
-		{ label: '削除済ユーザーが含まれる', user: () => userDeletedBySelf },
-		{ label: '削除済(byAdmin)ユーザーが含まれる', user: () => userDeletedByAdmin },
+		{ label: '退会したユーザーが含まれない', user: () => userDeletedBySelf, excluded: true },
+		{ label: '管理者が削除したユーザーが含まれない', user: () => userDeletedByAdmin, excluded: true },
 	] as const)('をID&ホスト指定で検索でき、結果に$label', async ({ user, excluded }) => {
 		const parameters = { username: user().username };
 		const response = await successfulApiCall({ endpoint: 'users/search-by-username-and-host', parameters, user: alice });
@@ -818,11 +823,13 @@ describe('ユーザー', () => {
 		{ label: '承認制ユーザーが含まれる', user: () => userLocking },
 		{ label: 'サイレンスユーザーが含まれる', user: () => userSilenced },
 		//{ label: 'サスペンドユーザーが含まれない', user: () => userSuspended, excluded: true },
-		{ label: '削除済ユーザーが含まれる', user: () => userDeletedBySelf },
-		{ label: '削除済(byAdmin)ユーザーが含まれる', user: () => userDeletedByAdmin },
+		{ label: '退会したユーザーが含まれない', user: () => userDeletedBySelf, excluded: true },
+		{ label: '管理者が削除したユーザーが含まれない', user: () => userDeletedByAdmin, excluded: true },
 	] as const)('がよくリプライをするユーザーのリストを取得でき、結果に$label', async ({ user, excluded }) => {
-		const replyTo = (await successfulApiCall({ endpoint: 'users/notes', parameters: { userId: user().id }, user: undefined }))[0];
-		await post(alice, { text: `@${user().username} test`, replyId: replyTo.id });
+		if (user() !== userDeletedBySelf && user() !== userDeletedByAdmin) {
+			const replyTo = (await successfulApiCall({ endpoint: 'users/notes', parameters: { userId: user().id }, user: undefined }))[0];
+			await post(alice, { text: `@${user().username} test`, replyId: replyTo.id });
+		}
 		const parameters = { userId: alice.id, limit: 100 };
 		const response = await successfulApiCall({ endpoint: 'users/get-frequently-replied-users', parameters, user: alice });
 		const expected = (excluded ?? false) ? [] : [await show(user().id, alice)];
@@ -859,12 +866,11 @@ describe('ユーザー', () => {
 		{ label: '承認制ユーザーが含まれる', user: () => userLocking },
 		{ label: 'サイレンスユーザーが含まれる', user: () => userSilenced },
 		{ label: 'サスペンドユーザーが含まれない', user: () => userSuspended, excluded: true },
-		{ label: '削除済ユーザーが含まれる', user: () => userDeletedBySelf },
-		{ label: '削除済(byAdmin)ユーザーが含まれる', user: () => userDeletedByAdmin },
+		{ label: '退会したユーザーが含まれない', user: () => userDeletedBySelf, excluded: true },
+		{ label: '管理者が削除したユーザーが含まれない', user: () => userDeletedByAdmin, excluded: true },
 	] as const)('をハッシュタグ指定で取得することができ、結果に$label', async ({ user, excluded }) => {
 		const hashtag = `user_test${user().username}`;
-		if (user() !== userSuspended) {
-			// サスペンドユーザーはupdateできない。
+		if (user() !== userSuspended && user() !== userDeletedBySelf && user() !== userDeletedByAdmin) {
 			await successfulApiCall({ endpoint: 'i/update', parameters: { description: `#${hashtag}` }, user: user() });
 		}
 		const parameters = { tag: hashtag, limit: 100, sort: '-follower' } as const;

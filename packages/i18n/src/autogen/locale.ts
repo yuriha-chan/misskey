@@ -8606,7 +8606,7 @@ export interface Locale extends ILocale {
          */
         "sendEmail": string;
         /**
-         * アカウント削除をリクエスト
+         * 退会する
          */
         "requestAccountDelete": string;
         /**
@@ -8617,6 +8617,246 @@ export interface Locale extends ILocale {
          * 削除が進行中
          */
         "inProgress": string;
+        /**
+         * 受付が確定すると、このサーバーでのアカウントの利用と公開が停止します。
+         */
+        "stopImmediately": string;
+        /**
+         * 受付から{days}日後に、データの消去を始めます。
+         */
+        "waitDays": ParameterizedString<"days">;
+        /**
+         * 退会状況ページには、現在のパスワードで入れます。照会用のパスワードハッシュは、署名鍵を含むすべての処分が完了するまで保持します。
+         */
+        "statusPassword": string;
+        /**
+         * 連合で使う署名鍵の扱い
+         */
+        "signingKey": string;
+        /**
+         * アカウント本体と一緒に鍵を消去する
+         */
+        "eraseKey": string;
+        /**
+         * 削除通知のために鍵を期限付きで残す
+         */
+        "keepKey": string;
+        /**
+         * 鍵の消去後は、このアカウントとして連合先への削除通知を再送できません。
+         */
+        "eraseKeyDescription": string;
+        /**
+         * 消去開始予定日から{days}日後まで鍵を残し、鍵の消去期限の{hours}時間前まで送信依頼を受け付けます。残した鍵が流出すると、アカウントへのなりすましに使われるおそれがあります。
+         */
+        "keepKeyDescription": ParameterizedString<"days" | "hours">;
+        /**
+         * 退会を受け付けました。退会状況ページのURLと受付証憑を保存してください。
+         */
+        "accepted": string;
+        /**
+         * 受付番号
+         */
+        "receiptNumber": string;
+        /**
+         * 受付日時
+         */
+        "receiptAt": string;
+        /**
+         * アカウントID
+         */
+        "accountId": string;
+        /**
+         * 利用・公開の停止日時
+         */
+        "acceptedAt": string;
+        /**
+         * 消去開始予定日
+         */
+        "eraseAt": string;
+        /**
+         * 退会状況ページ
+         */
+        "statusPage": string;
+        /**
+         * 受付証憑をダウンロード
+         */
+        "downloadReceipt": string;
+        /**
+         * 消去の開始が遅れています。
+         */
+        "delayed": string;
+        /**
+         * データの消去状況
+         */
+        "progress": string;
+        /**
+         * 完了
+         */
+        "completed": string;
+        /**
+         * 開始
+         */
+        "startedAt": string;
+        /**
+         * 消去予定
+         */
+        "scheduled": string;
+        /**
+         * 受付番号とパスワードを確認してください。退会手続きが完了すると、照会ページは閉じます。
+         */
+        "signinFailed": string;
+        /**
+         * 照会セッションは終了しました。
+         */
+        "sessionEnded": string;
+        /**
+         * 運営に問い合わせる
+         */
+        "contact": string;
+        /**
+         * 退会手続きの管理
+         */
+        "manageErasure": string;
+        /**
+         * 消去を中断する
+         */
+        "pauseErasure": string;
+        /**
+         * 消去を再開する
+         */
+        "resumeErasure": string;
+        /**
+         * 連合先への通知結果
+         */
+        "deliveryResults": string;
+        /**
+         * URLを添えて削除通知を依頼する
+         */
+        "requestNotice": string;
+        /**
+         * 送信依頼の受付期限
+         */
+        "noticeUntil": string;
+        /**
+         * 連合先に残っているプロフィールまたは投稿のURL
+         */
+        "noticeUrl": string;
+        /**
+         * 対象と配送先を確認できた場合は削除通知を自動送信し、結果をこのページに表示します。
+         */
+        "noticeExplanation": string;
+        /**
+         * 送信依頼の受付は終了しました。
+         */
+        "noticeClosed": string;
+        "_steps": {
+            /**
+             * 投稿
+             */
+            "notes": string;
+            /**
+             * ドライブファイル
+             */
+            "drive": string;
+            /**
+             * ページ
+             */
+            "pages": string;
+            /**
+             * クリップ・ギャラリー・Play
+             */
+            "publishedContent": string;
+            /**
+             * プロフィール・設定・下書き・関係情報などのアカウントデータ
+             */
+            "account": string;
+            /**
+             * 連合で投稿者の証明に用いる署名鍵
+             */
+            "signingKey": string;
+            /**
+             * 照会用の認証情報
+             */
+            "statusAccess": string;
+        };
+        "_states": {
+            /**
+             * 消去待ち
+             */
+            "waiting": string;
+            /**
+             * 消去予定
+             */
+            "scheduled": string;
+            /**
+             * 消去中
+             */
+            "running": string;
+            /**
+             * 運営の対応待ち
+             */
+            "intervention": string;
+            /**
+             * 消去済み
+             */
+            "completed": string;
+        };
+        "_deliveries": {
+            /**
+             * 対象URLを確認中
+             */
+            "checking": string;
+            /**
+             * 送信待ち
+             */
+            "pending": string;
+            /**
+             * 相手サーバーが通知を受け付けた
+             */
+            "accepted": string;
+            /**
+             * 消去を確認
+             */
+            "confirmed": string;
+            /**
+             * 通知を送信できなかった
+             */
+            "rejected": string;
+            /**
+             * 通知を送信できなかった
+             */
+            "failed": string;
+        };
+        "_deliveryReasons": {
+            /**
+             * 署名鍵の保持期限を過ぎました。
+             */
+            "keyExpired": string;
+            /**
+             * 退会したアカウントのプロフィールまたは投稿であることを確認できませんでした。
+             */
+            "unverifiedObject": string;
+            /**
+             * 相手サーバーの配送先を確認できませんでした。
+             */
+            "unverifiedInbox": string;
+            /**
+             * 相手サーバーへの配送が停止されています。
+             */
+            "blockedInbox": string;
+            /**
+             * 相手サーバーが通知を受け付けませんでした。
+             */
+            "deliveryRejected": string;
+            /**
+             * 対象URLの確認に必要な応答を受け取れませんでした。
+             */
+            "verificationUnavailable": string;
+            /**
+             * 配送先への接続を完了できませんでした。
+             */
+            "deliveryUnavailable": string;
+        };
     };
     "_ad": {
         /**

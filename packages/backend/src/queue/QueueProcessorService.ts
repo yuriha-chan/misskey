@@ -33,6 +33,8 @@ import { ImportBlockingProcessorService } from './processors/ImportBlockingProce
 import { ImportUserListsProcessorService } from './processors/ImportUserListsProcessorService.js';
 import { ImportCustomEmojisProcessorService } from './processors/ImportCustomEmojisProcessorService.js';
 import { ImportAntennasProcessorService } from './processors/ImportAntennasProcessorService.js';
+import { DeletionRequestProcessorService } from './processors/DeletionRequestProcessorService.js';
+import { DeletionDeliveryProcessorService } from './processors/DeletionDeliveryProcessorService.js';
 import { DeleteAccountProcessorService } from './processors/DeleteAccountProcessorService.js';
 import { ExportFavoritesProcessorService } from './processors/ExportFavoritesProcessorService.js';
 import { CleanRemoteFilesProcessorService } from './processors/CleanRemoteFilesProcessorService.js';
@@ -49,6 +51,7 @@ import { CleanProcessorService } from './processors/CleanProcessorService.js';
 import { AggregateRetentionProcessorService } from './processors/AggregateRetentionProcessorService.js';
 import { CleanRemoteNotesProcessorService } from './processors/CleanRemoteNotesProcessorService.js';
 import { QueueLoggerService } from './QueueLoggerService.js';
+import { QueueService } from '@/core/QueueService.js';
 import { QUEUE, baseWorkerOptions } from './const.js';
 
 // ref. https://github.com/misskey-dev/misskey/pull/7635#issue-971097019
@@ -81,6 +84,8 @@ function getJobInfo(job: Bull.Job | undefined, increment = false): string {
 export class QueueProcessorService implements OnApplicationShutdown {
 	private logger: Logger;
 	private systemQueueWorker: Bull.Worker;
+	private accountErasureWorker: Bull.Worker;
+	private deletionDeliveryWorker: Bull.Worker;
 	private dbQueueWorker: Bull.Worker;
 	private deliverQueueWorker: Bull.Worker;
 	private inboxQueueWorker: Bull.Worker;
@@ -119,6 +124,9 @@ export class QueueProcessorService implements OnApplicationShutdown {
 		private importUserListsProcessorService: ImportUserListsProcessorService,
 		private importCustomEmojisProcessorService: ImportCustomEmojisProcessorService,
 		private importAntennasProcessorService: ImportAntennasProcessorService,
+		private queueService: QueueService,
+		private deletionRequestProcessor: DeletionRequestProcessorService,
+		private deletionDeliveryProcessor: DeletionDeliveryProcessorService,
 		private deleteAccountProcessorService: DeleteAccountProcessorService,
 		private deleteFileProcessorService: DeleteFileProcessorService,
 		private cleanRemoteFilesProcessorService: CleanRemoteFilesProcessorService,
@@ -167,6 +175,7 @@ export class QueueProcessorService implements OnApplicationShutdown {
 		{
 			const processer = (job: Bull.Job) => {
 				switch (job.name) {
+					case 'dispatchAccountDeletion': return this.queueService.dispatchAccountDeletion();
 					case 'tickCharts': return this.tickChartsProcessorService.process();
 					case 'resyncCharts': return this.resyncChartsProcessorService.process();
 					case 'cleanCharts': return this.cleanChartsProcessorService.process();
@@ -207,6 +216,22 @@ export class QueueProcessorService implements OnApplicationShutdown {
 				.on('stalled', (jobId) => logger.warn(`stalled id=${jobId}`));
 		}
 		//#endregion
+
+		this.accountErasureWorker = new Bull.Worker(QUEUE.ACCOUNT_ERASURE, () => this.deletionRequestProcessor.sweep(), {
+			...baseWorkerOptions(this.config, QUEUE.ACCOUNT_ERASURE),
+			autorun: false,
+		});
+		this.deletionDeliveryWorker = new Bull.Worker(QUEUE.DELETION_DELIVERY, job => {
+			return job.name === 'receipt' ? this.deletionRequestProcessor.sendReceipts() : this.deletionDeliveryProcessor.sweep();
+		}, {
+			...baseWorkerOptions(this.config, QUEUE.DELETION_DELIVERY),
+			autorun: false,
+			concurrency: 2,
+		});
+		for (const worker of [this.accountErasureWorker, this.deletionDeliveryWorker]) {
+			worker.on('error', error => this.logger.error(error));
+			worker.on('failed', (job, error) => this.logger.error(`Account deletion job ${job?.name} failed`, { error }));
+		}
 
 		//#region db
 		{
@@ -551,6 +576,8 @@ export class QueueProcessorService implements OnApplicationShutdown {
 		await Promise.all([
 			this.systemQueueWorker.run(),
 			this.dbQueueWorker.run(),
+			this.accountErasureWorker.run(),
+			this.deletionDeliveryWorker.run(),
 			this.deliverQueueWorker.run(),
 			this.inboxQueueWorker.run(),
 			this.userWebhookDeliverQueueWorker.run(),
@@ -567,6 +594,8 @@ export class QueueProcessorService implements OnApplicationShutdown {
 		await Promise.all([
 			this.systemQueueWorker.close(),
 			this.dbQueueWorker.close(),
+			this.accountErasureWorker.close(),
+			this.deletionDeliveryWorker.close(),
 			this.deliverQueueWorker.close(),
 			this.inboxQueueWorker.close(),
 			this.userWebhookDeliverQueueWorker.close(),

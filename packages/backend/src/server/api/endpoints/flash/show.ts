@@ -47,7 +47,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 		private flashEntityService: FlashEntityService,
 	) {
 		super(meta, paramDef, async (ps, me) => {
-			const flash = await this.flashsRepository.findOneBy({ id: ps.flashId });
+			const flash = await this.flashsRepository.findOneBy({ id: ps.flashId, user: { isDeleted: false } });
 
 			if (flash == null) {
 				throw new ApiError(meta.errors.noSuchFlash);

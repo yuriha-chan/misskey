@@ -71,6 +71,18 @@ const $db: Provider = {
 	inject: [DI.config],
 };
 
+const $accountErasure: Provider = {
+	provide: 'queue:accountErasure',
+	useFactory: (config: Config) => createQueue<Record<string, never>>(QUEUE.ACCOUNT_ERASURE, config),
+	inject: [DI.config],
+};
+
+const $deletionDelivery: Provider = {
+	provide: 'queue:deletionDelivery',
+	useFactory: (config: Config) => createQueue<Record<string, never>>(QUEUE.DELETION_DELIVERY, config),
+	inject: [DI.config],
+};
+
 const $relationship: Provider = {
 	provide: 'queue:relationship',
 	useFactory: (config: Config) => createQueue<RelationshipJobData>(QUEUE.RELATIONSHIP, config),
@@ -105,6 +117,8 @@ const $systemWebhookDeliver: Provider = {
 		$deliver,
 		$inbox,
 		$db,
+		$accountErasure,
+		$deletionDelivery,
 		$relationship,
 		$objectStorage,
 		$userWebhookDeliver,
@@ -117,6 +131,8 @@ const $systemWebhookDeliver: Provider = {
 		$deliver,
 		$inbox,
 		$db,
+		$accountErasure,
+		$deletionDelivery,
 		$relationship,
 		$objectStorage,
 		$userWebhookDeliver,
@@ -130,6 +146,8 @@ export class QueueModule implements OnApplicationShutdown {
 		@Inject('queue:postScheduledNote') public postScheduledNoteQueue: PostScheduledNoteQueue,
 		@Inject('queue:deliver') public deliverQueue: DeliverQueue,
 		@Inject('queue:inbox') public inboxQueue: InboxQueue,
+		@Inject('queue:accountErasure') public accountErasureQueue: Bull.Queue<Record<string, never>>,
+		@Inject('queue:deletionDelivery') public deletionDeliveryQueue: Bull.Queue<Record<string, never>>,
 		@Inject('queue:db') public dbQueue: DbQueue,
 		@Inject('queue:relationship') public relationshipQueue: RelationshipQueue,
 		@Inject('queue:objectStorage') public objectStorageQueue: ObjectStorageQueue,
@@ -148,6 +166,8 @@ export class QueueModule implements OnApplicationShutdown {
 			this.deliverQueue.close(),
 			this.inboxQueue.close(),
 			this.dbQueue.close(),
+			this.accountErasureQueue.close(),
+			this.deletionDeliveryQueue.close(),
 			this.relationshipQueue.close(),
 			this.objectStorageQueue.close(),
 			this.userWebhookDeliverQueue.close(),

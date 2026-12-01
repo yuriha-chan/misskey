@@ -116,10 +116,11 @@ export class PageEntityService {
 		pages: MiPage[],
 		me?: { id: MiUser['id'] } | null | undefined,
 	) {
-		const _users = pages.map(({ user, userId }) => user ?? userId);
+		const published = await this.userEntityService.filterPublishedByOwner(pages);
+		const _users = published.map(({ user, userId }) => user ?? userId);
 		const _userMap = await this.userEntityService.packMany(_users, me)
 			.then(users => new Map(users.map(u => [u.id, u])));
-		return Promise.all(pages.map(page => this.pack(page, me, { packedUser: _userMap.get(page.userId) })));
+		return Promise.all(published.map(page => this.pack(page, me, { packedUser: _userMap.get(page.userId) })));
 	}
 }
 

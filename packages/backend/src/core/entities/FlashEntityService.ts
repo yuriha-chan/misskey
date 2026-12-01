@@ -67,7 +67,8 @@ export class FlashEntityService {
 		flashes: MiFlash[],
 		me?: { id: MiUser['id'] } | null | undefined,
 	) {
-		const _users = flashes.map(({ user, userId }) => user ?? userId);
+		const published = await this.userEntityService.filterPublishedByOwner(flashes);
+		const _users = published.map(({ user, userId }) => user ?? userId);
 		const _userMap = await this.userEntityService.packMany(_users, me)
 			.then(users => new Map(users.map(u => [u.id, u])));
 		const _likedFlashIds = me
@@ -78,7 +79,7 @@ export class FlashEntityService {
 				.then(likes => [...new Set(likes.map(like => like.flashLike_flashId))])
 			: [];
 		return Promise.all(
-			flashes.map(flash => this.pack(flash, me, {
+			published.map(flash => this.pack(flash, me, {
 				packedUser: _userMap.get(flash.userId),
 				likedFlashIds: _likedFlashIds,
 			})),

@@ -114,7 +114,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				? { id: ps.userId }
 				: { usernameLower: ps.username.toLowerCase(), host: this.utilityService.toPunyNullable(ps.host) ?? IsNull() });
 
-			if (user == null) {
+			if (user == null || user.isDeleted) {
 				throw new ApiError(meta.errors.noSuchUser);
 			}
 
@@ -144,7 +144,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 
 			const query = this.queryService.makePaginationQuery(this.followingsRepository.createQueryBuilder('following'), ps.sinceId, ps.untilId, ps.sinceDate, ps.untilDate)
 				.andWhere('following.followerId = :userId', { userId: user.id })
-				.innerJoinAndSelect('following.followee', 'followee');
+				.innerJoinAndSelect('following.followee', 'followee', 'followee.isDeleted = FALSE');
 
 			// @deprecated use get-following-users-by-birthday instead.
 			if (ps.birthday) {

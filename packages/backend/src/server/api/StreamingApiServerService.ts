@@ -80,7 +80,7 @@ export class StreamingApiServerService {
 				return;
 			}
 
-			if (user?.isSuspended) {
+			if (user?.isSuspended || user?.isDeleted) {
 				socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
 				socket.destroy();
 				return;
@@ -119,6 +119,11 @@ export class StreamingApiServerService {
 			const ev = new EventEmitter();
 
 			function onRedisMessage(data: any): void {
+				if (user != null && data.channel === 'internal' &&
+					data.message.type === 'userChangeDeletedState' && data.message.body.id === user.id) {
+					connection.close(1008);
+					return;
+				}
 				ev.emit(data.channel, data.message);
 			}
 

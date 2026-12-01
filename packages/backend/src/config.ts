@@ -34,7 +34,14 @@ type SentryBackendConfig = {
 /**
  * 設定ファイルの型
  */
+type AccountDeletionConfig = {
+	waitDays: number;
+	signingKeyRetentionDays: number;
+	recordRetentionDays: number;
+};
+
 type Source = {
+	accountDeletion?: Partial<AccountDeletionConfig>;
 	url?: string;
 	port?: number;
 	socket?: string;
@@ -133,6 +140,7 @@ type Source = {
 };
 
 export type Config = {
+	accountDeletion: AccountDeletionConfig;
 	url: string;
 	port: number;
 	socket: string | undefined;
@@ -288,7 +296,19 @@ export function loadConfig(): Config {
 	const internalMediaProxy = `${scheme}://${host}/proxy`;
 	const redis = convertRedisOptions(config.redis, host);
 
+	const accountDeletion = {
+		waitDays: config.accountDeletion?.waitDays ?? 7,
+		signingKeyRetentionDays: config.accountDeletion?.signingKeyRetentionDays ?? 7,
+		recordRetentionDays: config.accountDeletion?.recordRetentionDays ?? 365,
+	};
+	for (const [name, days] of Object.entries(accountDeletion)) {
+		if (!Number.isSafeInteger(days) || days < 1 || days > 3650) {
+			throw new Error(`accountDeletion.${name} must be an integer between 1 and 3650`);
+		}
+	}
+
 	return {
+		accountDeletion,
 		version,
 		publishTarballInsteadOfProvideRepositoryUrl: !!config.publishTarballInsteadOfProvideRepositoryUrl,
 		setupPassword: config.setupPassword,

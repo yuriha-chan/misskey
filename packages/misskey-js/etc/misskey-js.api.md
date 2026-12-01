@@ -17,6 +17,26 @@ import type { RegistrationResponseJSON as RegistrationResponseJSON_2 } from '@si
 // @public (undocumented)
 type AbuseReportNotificationRecipient = components['schemas']['AbuseReportNotificationRecipient'];
 
+// Warning: (ae-forgotten-export) The symbol "operations" needs to be exported by the entry point index.d.ts
+//
+// @public (undocumented)
+type AccountDeletionReceiptKeyResponse = operations['account-deletion___receipt-key']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type AccountDeletionRequestNoticeRequest = operations['account-deletion___request-notice']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type AccountDeletionSigninRequest = operations['account-deletion___signin']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type AccountDeletionSigninResponse = operations['account-deletion___signin']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type AccountDeletionStatusRequest = operations['account-deletion___status']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type AccountDeletionStatusResponse = operations['account-deletion___status']['responses']['200']['content']['application/json'];
+
 // @public (undocumented)
 export type Acct = {
     username: string;
@@ -41,8 +61,6 @@ type AchievementName = components['schemas']['AchievementName'];
 // @public (undocumented)
 type Ad = components['schemas']['Ad'];
 
-// Warning: (ae-forgotten-export) The symbol "operations" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 type AdminAbuseReportNotificationRecipientCreateRequest = operations['admin___abuse-report___notification-recipient___create']['requestBody']['content']['application/json'];
 
@@ -75,6 +93,18 @@ type AdminAbuseUserReportsRequest = operations['admin___abuse-user-reports']['re
 
 // @public (undocumented)
 type AdminAbuseUserReportsResponse = operations['admin___abuse-user-reports']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type AdminAccountDeletionListRequest = operations['admin___account-deletion-list']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type AdminAccountDeletionListResponse = operations['admin___account-deletion-list']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
+type AdminAccountDeletionRequest = operations['admin___account-deletion']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type AdminAccountDeletionResponse = operations['admin___account-deletion']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
 type AdminAccountsCreateRequest = operations['admin___accounts___create']['requestBody']['content']['application/json'];
@@ -1547,6 +1577,12 @@ declare namespace entities {
         PartialRolePolicyOverride,
         EmptyRequest,
         EmptyResponse,
+        AccountDeletionReceiptKeyResponse,
+        AccountDeletionRequestNoticeRequest,
+        AccountDeletionSigninRequest,
+        AccountDeletionSigninResponse,
+        AccountDeletionStatusRequest,
+        AccountDeletionStatusResponse,
         AdminAbuseReportNotificationRecipientCreateRequest,
         AdminAbuseReportNotificationRecipientCreateResponse,
         AdminAbuseReportNotificationRecipientDeleteRequest,
@@ -1558,6 +1594,10 @@ declare namespace entities {
         AdminAbuseReportNotificationRecipientUpdateResponse,
         AdminAbuseUserReportsRequest,
         AdminAbuseUserReportsResponse,
+        AdminAccountDeletionRequest,
+        AdminAccountDeletionResponse,
+        AdminAccountDeletionListRequest,
+        AdminAccountDeletionListResponse,
         AdminAccountsCreateRequest,
         AdminAccountsCreateResponse,
         AdminAccountsDeleteRequest,
@@ -1966,6 +2006,8 @@ declare namespace entities {
         IChangePasswordRequest,
         IClaimAchievementRequest,
         IDeleteAccountRequest,
+        IDeleteAccountResponse,
+        IDeleteAccountOptionsResponse,
         IExportFollowingRequest,
         IFavoritesRequest,
         IFavoritesResponse,
@@ -2633,7 +2675,13 @@ type IClaimAchievementRequest = operations['i___claim-achievement']['requestBody
 type ID = string;
 
 // @public (undocumented)
+type IDeleteAccountOptionsResponse = operations['i___delete-account-options']['responses']['200']['content']['application/json'];
+
+// @public (undocumented)
 type IDeleteAccountRequest = operations['i___delete-account']['requestBody']['content']['application/json'];
+
+// @public (undocumented)
+type IDeleteAccountResponse = operations['i___delete-account']['responses']['200']['content']['application/json'];
 
 // @public (undocumented)
 type IExportFollowingRequest = operations['i___export-following']['requestBody']['content']['application/json'];

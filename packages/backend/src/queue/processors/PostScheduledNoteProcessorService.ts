@@ -35,7 +35,7 @@ export class PostScheduledNoteProcessorService {
 			where: { id: job.data.noteDraftId },
 			relations: { user: true },
 		});
-		if (draft == null || draft.user == null || draft.scheduledAt == null || !draft.isActuallyScheduled) {
+		if (draft == null || draft.user == null || draft.user.isDeleted || draft.scheduledAt == null || !draft.isActuallyScheduled) {
 			return;
 		}
 

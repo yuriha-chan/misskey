@@ -65,10 +65,11 @@ export class GalleryPostEntityService {
 		posts: MiGalleryPost[],
 		me?: { id: MiUser['id'] } | null | undefined,
 	) {
-		const _users = posts.map(({ user, userId }) => user ?? userId);
+		const published = await this.userEntityService.filterPublishedByOwner(posts);
+		const _users = published.map(({ user, userId }) => user ?? userId);
 		const _userMap = await this.userEntityService.packMany(_users, me)
 			.then(users => new Map(users.map(u => [u.id, u])));
-		return Promise.all(posts.map(post => this.pack(post, me, { packedUser: _userMap.get(post.userId) })));
+		return Promise.all(published.map(post => this.pack(post, me, { packedUser: _userMap.get(post.userId) })));
 	}
 }
 

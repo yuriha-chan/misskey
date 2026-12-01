@@ -52,6 +52,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 			// Fetch the clip
 			const clip = await this.clipsRepository.findOneBy({
 				id: ps.clipId,
+				user: { isDeleted: false },
 			});
 
 			if (clip == null) {

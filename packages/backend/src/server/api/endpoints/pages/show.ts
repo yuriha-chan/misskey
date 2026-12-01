@@ -81,7 +81,7 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				}
 			}
 
-			if (page == null) {
+			if (page == null || await this.usersRepository.existsBy({ id: page.userId, isDeleted: true })) {
 				throw new ApiError(meta.errors.noSuchPage);
 			}
 

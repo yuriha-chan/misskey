@@ -14,6 +14,8 @@ export const QUEUE = {
 	ENDED_POLL_NOTIFICATION: 'endedPollNotification',
 	POST_SCHEDULED_NOTE: 'postScheduledNote',
 	DB: 'db',
+	ACCOUNT_ERASURE: 'accountErasure',
+	DELETION_DELIVERY: 'deletionDelivery',
 	RELATIONSHIP: 'relationship',
 	OBJECT_STORAGE: 'objectStorage',
 	USER_WEBHOOK_DELIVER: 'userWebhookDeliver',

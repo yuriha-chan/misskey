@@ -775,14 +775,14 @@ export class DriveService {
 	@bindThis
 	public async deleteFileSync(file: MiDriveFile, isExpired = false, deleter?: MiUser) {
 		if (file.storedInternal) {
-			this.internalStorageService.del(file.accessKey!);
+			await this.internalStorageService.deleteFile(file.accessKey!);
 
 			if (file.thumbnailUrl) {
-				this.internalStorageService.del(file.thumbnailAccessKey!);
+				await this.internalStorageService.deleteFile(file.thumbnailAccessKey!);
 			}
 
 			if (file.webpublicUrl) {
-				this.internalStorageService.del(file.webpublicAccessKey!);
+				await this.internalStorageService.deleteFile(file.webpublicAccessKey!);
 			}
 		} else if (!file.isLink) {
 			const promises = [];
